@@ -1,0 +1,79 @@
+
+name: Tikr Desktop Builds
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build ${{ matrix.platform }}
+    runs-on: ${{ matrix.os }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            platform: windows-x64
+
+          - os: ubuntu-22.04
+            platform: linux-x64
+
+          - os: macos-15
+            platform: macos-arm64
+
+          - os: macos-15-intel
+            platform: macos-intel
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pyinstaller
+
+      - name: Build Tikr on Windows
+        if: runner.os == 'Windows'
+        run: python -m PyInstaller --noconfirm --clean --windowed --onedir --name Tikr --collect-all cv2 --collect-all qrcode tikr.py
+
+      - name: Build Tikr on Linux and macOS
+        if: runner.os != 'Windows'
+        run: |
+          python -m PyInstaller \
+            --noconfirm \
+            --clean \
+            --windowed \
+            --onedir \
+            --name Tikr \
+            --collect-all cv2 \
+            --collect-all qrcode \
+            tikr.py
+
+      - name: Verify executable
+        run: |
+          python -c "from pathlib import Path; import sys; p = Path('dist/Tikr.app/Contents/MacOS/Tikr') if sys.platform == 'darwin' else Path('dist/Tikr/Tikr.exe' if sys.platform == 'win32' else 'dist/Tikr/Tikr'); assert p.is_file(), f'Missing executable: {p}'; print(f'Executable found: {p}')"
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: Tikr-${{ matrix.platform }}
+          path: |
+            dist/Tikr*
+            README.md
+            LICENSE
+            CHANGES.md
+          if-no-files-found: error
+          retention-days: 14

@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+.env
+
+# Local application data
+*.db
+*.sqlite
+*.sqlite3
+*.log
+*.key
+backups/
+exports/
+
+# Packaging / editor files
+build/
+dist/
+*.spec
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local app state if run from the repository
+.tikr/
+
+# Test artifacts
+.pytest_cache/
+.coverage

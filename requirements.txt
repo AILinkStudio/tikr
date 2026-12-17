@@ -1,0 +1,7 @@
+PyQt6>=6.6
+cryptography>=41.0
+opencv-python-headless>=4.8
+Pillow>=10.0
+qrcode[pil]>=7.4
+openpyxl>=3.1
+sendgrid>=6.11
